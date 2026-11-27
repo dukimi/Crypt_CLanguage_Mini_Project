@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Crypt_CLanguage_Mini_Project/Crypt_CLanguage_Mini_Project.vcxproj" Id="d0668b45-7e5b-49b2-af95-d28b1a931660" />
+</Solution>
