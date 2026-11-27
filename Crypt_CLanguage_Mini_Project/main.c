@@ -5,6 +5,8 @@
 #include <windows.h>
 #include <commdlg.h>
 
+#include "file_utils.h"
+
 #pragma comment(lib, "Comdlg32.lib")
 
 #define ALPHABET "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -24,40 +26,7 @@ int encryptFile(const char cipherKey[], int keyLoaded);
 int decryptFile(const char decryptKey[], int keyLoaded);
 int processFile(const char key[], int keyLoaded, int mode);
 int isTxtFile(const char* path);
-void readInput(const char* prompt, char* buffer, size_t size);
-void removeNewline(char* str);
 int validateKey(const char* key);
-int selectInputFile(char* filePath, size_t size);
-int selectOutputFile(char* filePath, size_t size);
-
-// 문자열 입력 및 줄바꿈 제거
-void removeNewline(char* str)
-{
-    str[strcspn(str, "\r\n")] = '\0';
-}
-
-void readInput(const char* prompt, char* buffer, size_t size)
-{
-    printf("%s", prompt);
-
-    if (fgets(buffer, (int)size, stdin) == NULL)
-    {
-        buffer[0] = '\0';
-        return;
-    }
-
-    if (strchr(buffer, '\n') == NULL && !feof(stdin))
-    {
-        int ch;
-
-        while ((ch = getchar()) != '\n' && ch != EOF)
-        {
-            // 입력 버퍼 비우기
-        }
-    }
-
-    removeNewline(buffer);
-}
 
 // .txt 확장자 검사
 int isTxtFile(const char* path)
@@ -417,91 +386,6 @@ void showMenu(void)
     printf("5. 프로그램 정보\n");
     printf("0. 프로그램 종료\n");
     printf("====================================\n");
-}
-
-// 입력 파일 선택
-int selectInputFile(char* filePath, size_t size)
-{
-    OPENFILENAMEA ofn = { 0 };
-
-    // 파일 경로 저장 공간 초기화
-    filePath[0] = '\0';
-
-    ofn.lStructSize = sizeof(ofn);
-    ofn.hwndOwner = GetConsoleWindow();
-    ofn.lpstrFile = filePath;
-    ofn.nMaxFile = (DWORD)size;
-
-    // 파일 형식 필터
-    ofn.lpstrFilter =
-        "텍스트 파일 (*.txt)\0*.txt\0"
-        "모든 파일 (*.*)\0*.*\0";
-
-    ofn.lpstrDefExt = "txt";
-
-    ofn.Flags = OFN_FILEMUSTEXIST |
-        OFN_PATHMUSTEXIST |
-        OFN_NOCHANGEDIR;
-
-    if (GetOpenFileNameA(&ofn))
-    {
-        return 1;
-    }
-
-    DWORD error = CommDlgExtendedError();
-
-    if (error != 0)
-    {
-        printf("파일 선택 창 오류 코드: %lu\n", error);
-    }
-    else
-    {
-        printf("사용자가 파일 선택을 취소했습니다.\n");
-    }
-
-    return 0;
-}
-
-// 결과 파일 저장 위치 선택
-int selectOutputFile(char* filePath, size_t size)
-{
-    OPENFILENAMEA ofn = { 0 };
-
-    // 파일 경로 저장 공간 초기화
-    filePath[0] = '\0';
-
-    ofn.lStructSize = sizeof(ofn);
-    ofn.hwndOwner = GetConsoleWindow();
-    ofn.lpstrFile = filePath;
-    ofn.nMaxFile = (DWORD)size;
-
-    // 파일 형식 필터
-    ofn.lpstrFilter =
-        "텍스트 파일 (*.txt)\0*.txt\0"
-        "모든 파일 (*.*)\0*.*\0";
-
-    ofn.lpstrDefExt = "txt";
-
-    ofn.Flags = OFN_PATHMUSTEXIST |
-        OFN_NOCHANGEDIR;
-
-    if (GetSaveFileNameA(&ofn))
-    {
-        return 1;
-    }
-
-    DWORD error = CommDlgExtendedError();
-
-    if (error != 0)
-    {
-        printf("파일 저장 창 오류 코드: %lu\n", error);
-    }
-    else
-    {
-        printf("사용자가 저장을 취소했습니다.\n");
-    }
-
-    return 0;
 }
 
 int main(void)
