@@ -5,6 +5,8 @@
 #include <windows.h>
 #include <commdlg.h>
 
+#pragma comment(lib, "Comdlg32.lib")
+
 #define ALPHABET "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 #define KEY_SIZE 27
 #define PATH_SIZE 256
@@ -26,6 +28,7 @@ void readInput(const char* prompt, char* buffer, size_t size);
 void removeNewline(char* str);
 int validateKey(const char* key);
 int selectInputFile(char* filePath, size_t size);
+int selectOutputFile(char* filePath, size_t size);
 
 // 문자열 입력 및 줄바꿈 제거
 void removeNewline(char* str)
@@ -163,8 +166,15 @@ int setCipherKey(char cipherKey[], char decryptKey[])
 {
     char path[PATH_SIZE];
 
-    readInput("치환 규칙 TXT 파일 경로: ",
-        path, sizeof(path));
+    printf("\n치환 규칙 TXT 파일을 선택해 주세요.\n");
+
+    if (!selectInputFile(path, sizeof(path)))
+    {
+        printf("치환 규칙 파일 선택이 취소되었거나 실패했습니다.\n");
+        return 0;
+    }
+
+    printf("선택한 치환 규칙 파일: %s\n", path);
 
     if (path[0] == '\0')
     {
@@ -259,7 +269,23 @@ int processFile(const char key[], int keyLoaded, int mode)
         return 0;
     }
 
-    readInput("출력 TXT 파일 경로: ", outputPath, sizeof(outputPath));
+    // 결과 파일 저장 위치 선택
+    printf("\n결과 파일을 저장할 위치를 선택해 주세요.\n");
+
+    if (!selectOutputFile(outputPath, sizeof(outputPath)))
+    {
+        printf("저장 위치 선택이 취소되었거나 실패했습니다.\n");
+        return 0;
+    }
+
+    printf("선택한 저장 경로: %s\n", outputPath);
+
+    // TXT 확장자 검사
+    if (!isTxtFile(outputPath))
+    {
+        printf("오류: 출력 파일은 TXT 파일이어야 합니다.\n");
+        return 0;
+    }
 
     if (!isTxtFile(outputPath))
     {
@@ -372,7 +398,7 @@ int processFile(const char key[], int keyLoaded, int mode)
 void showInfo(void)
 {
     printf("\n========== 프로그램 정보 ==========\n");
-    printf("TextCrypt v1.0\n");
+    printf("TextCrypt v1.2\n");
     printf("사용자 지정 치환 암호 프로그램\n");
     printf("지원 문자: 영문 대문자 및 소문자\n");
     printf("기타 문자: 원본 유지\n");
@@ -383,7 +409,7 @@ void showInfo(void)
 // 메인 메뉴
 void showMenu(void)
 {
-    printf("\n========== TextCrypt v1.0 ==========\n");
+    printf("\n========== TextCrypt v1.2 ==========\n");
     printf("1. 파일 암호화\n");
     printf("2. 파일 복호화\n");
     printf("3. 치환 규칙 설정\n");
@@ -393,10 +419,12 @@ void showMenu(void)
     printf("====================================\n");
 }
 
+// 입력 파일 선택
 int selectInputFile(char* filePath, size_t size)
 {
     OPENFILENAMEA ofn = { 0 };
 
+    // 파일 경로 저장 공간 초기화
     filePath[0] = '\0';
 
     ofn.lStructSize = sizeof(ofn);
@@ -404,26 +432,24 @@ int selectInputFile(char* filePath, size_t size)
     ofn.lpstrFile = filePath;
     ofn.nMaxFile = (DWORD)size;
 
-    // TXT 파일만 표시
+    // 파일 형식 필터
     ofn.lpstrFilter =
         "텍스트 파일 (*.txt)\0*.txt\0"
         "모든 파일 (*.*)\0*.*\0";
 
-    // 기본 확장자 설정
     ofn.lpstrDefExt = "txt";
 
-    // 파일 열기 창 옵션
     ofn.Flags = OFN_FILEMUSTEXIST |
         OFN_PATHMUSTEXIST |
         OFN_NOCHANGEDIR;
 
-    // 파일 선택 창 실행
     if (GetOpenFileNameA(&ofn))
     {
         return 1;
     }
 
     DWORD error = CommDlgExtendedError();
+
     if (error != 0)
     {
         printf("파일 선택 창 오류 코드: %lu\n", error);
@@ -431,6 +457,48 @@ int selectInputFile(char* filePath, size_t size)
     else
     {
         printf("사용자가 파일 선택을 취소했습니다.\n");
+    }
+
+    return 0;
+}
+
+// 결과 파일 저장 위치 선택
+int selectOutputFile(char* filePath, size_t size)
+{
+    OPENFILENAMEA ofn = { 0 };
+
+    // 파일 경로 저장 공간 초기화
+    filePath[0] = '\0';
+
+    ofn.lStructSize = sizeof(ofn);
+    ofn.hwndOwner = GetConsoleWindow();
+    ofn.lpstrFile = filePath;
+    ofn.nMaxFile = (DWORD)size;
+
+    // 파일 형식 필터
+    ofn.lpstrFilter =
+        "텍스트 파일 (*.txt)\0*.txt\0"
+        "모든 파일 (*.*)\0*.*\0";
+
+    ofn.lpstrDefExt = "txt";
+
+    ofn.Flags = OFN_PATHMUSTEXIST |
+        OFN_NOCHANGEDIR;
+
+    if (GetSaveFileNameA(&ofn))
+    {
+        return 1;
+    }
+
+    DWORD error = CommDlgExtendedError();
+
+    if (error != 0)
+    {
+        printf("파일 저장 창 오류 코드: %lu\n", error);
+    }
+    else
+    {
+        printf("사용자가 저장을 취소했습니다.\n");
     }
 
     return 0;
@@ -444,9 +512,6 @@ int main(void)
     char* end;
     long choice;
     int keyLoaded = 0;
-
-    // 키파일 선택 못하게 할것
-    char keyFilePath[PATH_SIZE] = "";
 
     while (1)
     {
