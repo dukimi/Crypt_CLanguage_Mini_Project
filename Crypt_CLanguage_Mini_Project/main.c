@@ -2,6 +2,8 @@
 #include <string.h>
 #include <ctype.h>
 #include <stdlib.h>
+#include <windows.h>
+#include <commdlg.h>
 
 #define ALPHABET "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 #define KEY_SIZE 27
