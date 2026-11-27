@@ -23,6 +23,7 @@ int isTxtFile(const char* path);
 void readInput(const char* prompt, char* buffer, size_t size);
 void removeNewline(char* str);
 int validateKey(const char* key);
+int selectInputFile(char* filePath, size_t size);
 
 // 문자열 입력 및 줄바꿈 제거
 void removeNewline(char* str)
@@ -230,7 +231,15 @@ int processFile(const char key[], int keyLoaded, int mode)
         return 0;
     }
 
-    readInput("입력 TXT 파일 경로: ", inputPath, sizeof(inputPath));
+    printf("\n입력할 TXT 파일을 선택해 주세요.\n");
+
+    // 탐색기 파일 선택 화면
+    if (!selectInputFile(inputPath, sizeof(inputPath)))
+    {
+        printf("파일 선택이 취소되었거나 실패했습니다.\n");
+        return 0;
+    }
+    printf("선택한 입력 파일: %s\n", inputPath);
 
     if (!isTxtFile(inputPath))
     {
@@ -370,6 +379,49 @@ void showMenu(void)
     printf("5. 프로그램 정보\n");
     printf("0. 프로그램 종료\n");
     printf("====================================\n");
+}
+
+int selectInputFile(char* filePath, size_t size)
+{
+    OPENFILENAMEA ofn = { 0 };
+
+    filePath[0] = '\0';
+
+    ofn.lStructSize = sizeof(ofn);
+    ofn.hwndOwner = GetConsoleWindow();
+    ofn.lpstrFile = filePath;
+    ofn.nMaxFile = (DWORD)size;
+
+    // TXT 파일만 표시
+    ofn.lpstrFilter =
+        "텍스트 파일 (*.txt)\0*.txt\0"
+        "모든 파일 (*.*)\0*.*\0";
+
+    // 기본 확장자 설정
+    ofn.lpstrDefExt = "txt";
+
+    // 파일 열기 창 옵션
+    ofn.Flags = OFN_FILEMUSTEXIST |
+        OFN_PATHMUSTEXIST |
+        OFN_NOCHANGEDIR;
+
+    // 파일 선택 창 실행
+    if (GetOpenFileNameA(&ofn))
+    {
+        return 1;
+    }
+
+    DWORD error = CommDlgExtendedError();
+    if (error != 0)
+    {
+        printf("파일 선택 창 오류 코드: %lu\n", error);
+    }
+    else
+    {
+        printf("사용자가 파일 선택을 취소했습니다.\n");
+    }
+
+    return 0;
 }
 
 int main(void)
