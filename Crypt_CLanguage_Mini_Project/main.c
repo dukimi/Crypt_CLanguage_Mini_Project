@@ -217,14 +217,18 @@ int processFile(const char key[], int keyLoaded, int mode)
     char confirm[16]; //덮어쓰기 입력받기 위한 용도
     int ch;
 
+    // 암호화 현황 파악 위한 변수
+    unsigned long totalBytes = 0;
+    unsigned long convertedLetters = 0;
+    unsigned long unchangedBytes = 0;
+
     if (!keyLoaded)
     {
         printf("경고: 치환 규칙을 먼저 설정하세요.\n");
         return 0;
     }
 
-    readInput("입력 TXT 파일 경로: ",
-        inputPath, sizeof(inputPath));
+    readInput("입력 TXT 파일 경로: ", inputPath, sizeof(inputPath));
 
     if (!isTxtFile(inputPath))
     {
@@ -232,8 +236,7 @@ int processFile(const char key[], int keyLoaded, int mode)
         return 0;
     }
 
-    readInput("출력 TXT 파일 경로: ",
-        outputPath, sizeof(outputPath));
+    readInput("출력 TXT 파일 경로: ", outputPath, sizeof(outputPath));
 
     if (!isTxtFile(outputPath))
     {
@@ -285,16 +288,24 @@ int processFile(const char key[], int keyLoaded, int mode)
 
     while ((ch = fgetc(inFile)) != EOF)
     {
+        totalBytes++;
+
         // 영문 대문자
         if (ch >= 'A' && ch <= 'Z')
         {
             ch = key[ch - 'A'];
+            convertedLetters++;
         }
         // 영문 소문자: 대문자 치환 규칙을 적용한 뒤
         // 소문자로 변환
         else if (ch >= 'a' && ch <= 'z')
         {
             ch = tolower((unsigned char)key[ch - 'a']);
+            convertedLetters++;
+        }
+        else
+        {
+            unchangedBytes++;
         }
 
         // 영문자가 아니면 원래 문자 그대로 기록
@@ -318,10 +329,18 @@ int processFile(const char key[], int keyLoaded, int mode)
     fclose(inFile);
     fclose(outFile);
 
-    if (mode == 1)
-        printf("파일 암호화가 완료되었습니다.\n");
-    else
-        printf("파일 복호화가 완료되었습니다.\n");
+    printf("\n========== 처리 결과 ==========\n");
+
+    if (mode == 1) printf("작업 종류: 파일 암호화\n");
+    else printf("작업 종류: 파일 복호화\n");
+
+    printf("전체 처리 바이트: %lu\n", totalBytes);
+    printf("변환된 영문자: %lu\n", convertedLetters);
+    printf("그대로 유지된 바이트: %lu\n", unchangedBytes);
+    printf("결과 파일: %s\n", outputPath);
+    printf("처리 상태: 성공\n");
+
+    printf("==============================\n\n");
 
     return 1;
 }
