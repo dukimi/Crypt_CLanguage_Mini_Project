@@ -9,6 +9,8 @@
 #define KEY_SIZE 27
 #define PATH_SIZE 256
 
+char keyFilePath[PATH_SIZE] = "";
+
 // 함수 원형 선언
 void showMenu(void);
 void showInfo(void);
@@ -179,6 +181,8 @@ int setCipherKey(char cipherKey[], char decryptKey[])
     if (!loadCipherKey(path, cipherKey, decryptKey))
         return 0;
 
+    strcpy_s(keyFilePath, sizeof(keyFilePath), path);
+
     printf("치환 규칙이 설정되었습니다.\n");
     return 1;
 }
@@ -244,6 +248,14 @@ int processFile(const char key[], int keyLoaded, int mode)
     if (!isTxtFile(inputPath))
     {
         printf("오류: 입력 파일은 TXT 파일이어야 합니다.\n");
+        return 0;
+    }
+
+    // 현재 사용 중인 치환 규칙 파일인지 확인
+    if (keyFilePath[0] != '\0' &&
+        _stricmp(inputPath, keyFilePath) == 0)
+    {
+        printf("오류: 현재 사용 중인 치환 규칙 파일은 암호화 또는 복호화할 수 없습니다.\n");
         return 0;
     }
 
@@ -432,6 +444,9 @@ int main(void)
     char* end;
     long choice;
     int keyLoaded = 0;
+
+    // 키파일 선택 못하게 할것
+    char keyFilePath[PATH_SIZE] = "";
 
     while (1)
     {
