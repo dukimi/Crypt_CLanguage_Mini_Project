@@ -211,8 +211,10 @@ int processFile(const char key[], int keyLoaded, int mode)
 {
     FILE* inFile;
     FILE* outFile;
+    FILE* checkFile; //출력 파일 이미 존재하는지 여부 확인용
     char inputPath[PATH_SIZE];
     char outputPath[PATH_SIZE];
+    char confirm[16]; //덮어쓰기 입력받기 위한 용도
     int ch;
 
     if (!keyLoaded)
@@ -246,6 +248,24 @@ int processFile(const char key[], int keyLoaded, int mode)
         return 0;
     }
 
+    // 출력 파일이 이미 존재하는지 확인
+    checkFile = fopen(outputPath, "rb");
+
+    if (checkFile != NULL)
+    {
+        fclose(checkFile);
+
+        printf("\n경고: 이미 존재하는 파일입니다.\n");
+        printf("기존 파일을 덮어쓰시겠습니까? (y/n): ");
+
+        readInput("", confirm, sizeof(confirm));
+
+        if (confirm[0] != 'y' && confirm[0] != 'Y')
+        {
+            printf("작업이 취소되었습니다.\n");
+            return 0;
+        }
+    }
     inFile = fopen(inputPath, "rb");
 
     if (inFile == NULL)
