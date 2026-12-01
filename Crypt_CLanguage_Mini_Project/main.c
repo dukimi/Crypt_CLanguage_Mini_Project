@@ -20,8 +20,7 @@ void showMenu(void);
 void showInfo(void);
 void showCipherKey(const char cipherKey[], int keyLoaded);
 int setCipherKey(char cipherKey[], char decryptKey[]);
-int loadCipherKey(const char* path,
-    char cipherKey[], char decryptKey[]);
+int loadCipherKey(const char* path, char cipherKey[], char decryptKey[]);
 int encryptFile(const char cipherKey[], int keyLoaded);
 int decryptFile(const char decryptKey[], int keyLoaded);
 int processFile(const char key[], int keyLoaded, int mode);
@@ -73,8 +72,7 @@ int validateKey(const char* key)
 }
 
 // 치환 규칙 파일 읽기
-int loadCipherKey(const char* path,
-    char cipherKey[], char decryptKey[])
+int loadCipherKey(const char* path, char cipherKey[], char decryptKey[])
 {
     FILE* fp;
     char alphabet[128];
