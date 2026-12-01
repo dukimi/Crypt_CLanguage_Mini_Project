@@ -84,8 +84,8 @@ int selectOutputFile(char* filePath, size_t size)
     ofn.nMaxFile = (DWORD)size;
 
     ofn.lpstrFilter =
-        "텍스트 파일 (*.txt)\0*.txt\0"
-        "모든 파일 (*.*)\0*.*\0";
+        "TEXT FILES (*.txt)\0*.txt\0"
+        "ALL FILES (*.*)\0*.*\0";
 
     ofn.lpstrDefExt = "txt";
 
